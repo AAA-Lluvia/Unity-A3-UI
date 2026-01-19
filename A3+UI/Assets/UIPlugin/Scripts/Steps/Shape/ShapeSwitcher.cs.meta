@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 356e5f8a8ca0d8744ba62cdb8d9366c7
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - shapeA: {fileID: 919132149155446097, guid: 991e02bbd13e01d418886a647f31f4bd, type: 3}
+  - shapeB: {fileID: 919132149155446097, guid: 24909421ef05caf4c99eab00fd6947e2, type: 3}
+  - shapeC: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
