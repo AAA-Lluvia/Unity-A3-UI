@@ -71,6 +71,15 @@ public class InteractionManager : MonoBehaviour
     // LightControl：曝光/旋转选择
     private LightControlMode lightMode = LightControlMode.Exposure;
 
+    // ✅ NEW：用于“状态变化 -> UI 同步”
+    private InteractionState _prevStateForUI = (InteractionState)(-1);
+
+    // ✅ NEW：Start 时尝试自动绑定（Auto UI 场景下 Inspector 引用容易失效）
+    void Start()
+    {
+        TryAutoBindStepController(force: false);
+    }
+
     void Update()
     {
         if (handReceiver == null) return;
@@ -83,7 +92,7 @@ public class InteractionManager : MonoBehaviour
         float sliderValue01 = GetSlider01();
 
         // slider.locked：兼容保留（如果你 receiver 提供 latestSlider）
-        bool sliderLocked = handReceiver.latestSlider != null && handReceiver.latestSlider.locked;
+        bool sliderLocked = handReceiver.latestControlSliderLocked;
 
         // action：confirm_x / confirm_step / cancel_x / none
         string actionNow = GetAction();
@@ -126,17 +135,48 @@ public class InteractionManager : MonoBehaviour
         prevAction = string.IsNullOrEmpty(actionNow) ? "none" : actionNow;
     }
 
+    // ✅ NEW：放在 LateUpdate，保证 Auto UI 本帧生成完毕后再同步
+    void LateUpdate()
+    {
+        // Auto UI 可能会在运行时重建：如果引用丢了/失效，尝试重新绑定
+        TryAutoBindStepController(force: false);
+
+        // 只要状态变化，就强制同步 UI（避免漏调用/引用切换后不同步）
+        if (stepController != null && _prevStateForUI != currentState)
+        {
+            stepController.SetStepByState(currentState);
+            _prevStateForUI = currentState;
+            Debug.Log($"[IM] UI synced -> {currentState}");
+        }
+    }
+
+    // ✅ NEW：自动绑定 StepController（兼容 UI_Root(Auto)）
+    void TryAutoBindStepController(bool force)
+    {
+        // 如果当前引用存在且可用，就不动
+        if (!force && stepController != null && stepController.gameObject != null)
+        {
+            // 若引用对象处于激活层级，通常可用
+            if (stepController.gameObject.activeInHierarchy) return;
+            // 即使不在层级激活，也可能是对的；这里不强制替换，除非 force
+            if (!force) return;
+        }
+
+        // 找到场景中任意 StepController（包含 inactive）
+        StepController found = FindObjectOfType<StepController>(true);
+        if (found != null)
+        {
+            stepController = found;
+            // 立刻同步一次，避免等待下一次状态变化
+            stepController.SetStepByState(currentState);
+            _prevStateForUI = currentState;
+
+            Debug.Log($"[IM] Auto-bound StepController -> {found.name} (root={found.transform.root.name})");
+        }
+    }
+
     // =========================================================
     // 0) BackgroundSelection：HDRI 背景选择（第一阶段）
-    //
-    // - 左手：Left/Right 切换 HDRI（冷却 + 边沿）
-    // - 右手：Pinch -> PreLocked
-    // - 右手：PreLocked + Fist -> 取消预锁 + 恢复初始 HDRI
-    // - 右手：PreLocked + action-confirm -> 进入 ShapeSelection
-    //
-    // 说明：
-    // - 这里不使用 slider（背景切换用翻页更稳）
-    // - 你如果想在此阶段也支持 slider01 选 index，我也可以再给你一版
     // =========================================================
     void HandleBackgroundSelection(
         OneHandStatus left,
@@ -170,7 +210,7 @@ public class InteractionManager : MonoBehaviour
                 currentState = InteractionState.ShapeSelection;
                 Debug.Log($"【BG】收到 action={actionNow}：进入 ShapeSelection");
 
-                if (stepController != null) stepController.SetStepByGesture(currentState);
+                if (stepController != null) stepController.SetStepByState(currentState);
                 return;
             }
         }
@@ -235,7 +275,7 @@ public class InteractionManager : MonoBehaviour
                 currentState = InteractionState.ColorSelection;
                 Debug.Log($"【Shape】收到 action={actionNow}：进入 ColorSelection");
 
-                if (stepController != null) stepController.SetStepByGesture(currentState);
+                if (stepController != null) stepController.SetStepByState(currentState);
                 return;
             }
         }
@@ -294,7 +334,7 @@ public class InteractionManager : MonoBehaviour
                 currentState = InteractionState.MaterialRoughness;
                 Debug.Log($"【Color】收到 action={actionNow}：进入 MaterialRoughness");
 
-                if (stepController != null) stepController.SetStepByGesture(currentState);
+                if (stepController != null) stepController.SetStepByState(currentState);
                 return;
             }
         }
@@ -302,7 +342,6 @@ public class InteractionManager : MonoBehaviour
         // ✅ 最低闭环：Preview 时“无条件喂入 HSV”
         if (rightPhase == StepLockPhase.Preview && colorController != null && handReceiver != null)
         {
-            // 注意：你的 ColorController 现在需要提供这个方法（或你改成它已有的方法名）
             colorController.UpdateFromMediapipe(
                 handReceiver.latestHue01,
                 handReceiver.latestSat01,
@@ -348,7 +387,7 @@ public class InteractionManager : MonoBehaviour
                 currentState = InteractionState.LightControl;
                 Debug.Log($"【Material】收到 action={actionNow}：进入 LightControl");
 
-                if (stepController != null) stepController.SetStepByGesture(currentState);
+                if (stepController != null) stepController.SetStepByState(currentState);
                 return;
             }
         }
@@ -413,7 +452,7 @@ public class InteractionManager : MonoBehaviour
                 currentState = InteractionState.Done;
                 Debug.Log($"【Light】收到 action={actionNow}：Done ✅");
 
-                if (stepController != null) stepController.SetStepByGesture(currentState);
+                if (stepController != null) stepController.SetStepByState(currentState);
                 return;
             }
         }
@@ -470,7 +509,7 @@ public class InteractionManager : MonoBehaviour
     float GetSlider01()
     {
         if (handReceiver == null) return 0f;
-        return Mathf.Clamp01(handReceiver.latestHue01);
+        return Mathf.Clamp01(handReceiver.latestControlSlider01);
     }
 
     string GetAction()

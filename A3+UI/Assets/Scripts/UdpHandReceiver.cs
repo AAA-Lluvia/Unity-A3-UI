@@ -44,6 +44,7 @@ public class HandStatusMessageV2
     public OneHandStatusV2 Left;
     public OneHandStatusV2 Right;
     public SliderStatus slider;
+    public SliderStatus controlSlider;   // ✅ NEW
     public string action;
 }
 
@@ -67,7 +68,7 @@ public class UdpHandReceiver : MonoBehaviour
     // ===========================
     // Latest Public Data
     // ===========================
-
+    
     [Header("最新手部状态（V2 HSV-only）")]
     public HandStatusMessage latestStatus = new HandStatusMessage();
 
@@ -76,6 +77,11 @@ public class UdpHandReceiver : MonoBehaviour
     [Range(0f, 1f)] public float latestSat01 = 1f;   // Left.sv[0]
     [Range(0f, 1f)] public float latestVal01 = 1f;   // Left.sv[1]
     public bool latestHueLocked = false;
+
+    [Header("通用滑条（给 Shape/Material/Light 使用）")]
+    [Range(0f, 1f)] public float latestControlSlider01 = 0f;
+    public bool latestControlSliderLocked = false;
+
 
     [Header("action（V2）")]
     public string latestAction = "none";
@@ -100,6 +106,9 @@ public class UdpHandReceiver : MonoBehaviour
     private float? _pendingV = null;
     private bool? _pendingHueLocked = null;
     private string _pendingAction = null;
+    private float? _pendingControlSlider = null;
+    private bool? _pendingControlSliderLocked = null;
+
 
     void Start()
     {
@@ -138,6 +147,9 @@ public class UdpHandReceiver : MonoBehaviour
             if (_pendingS.HasValue) { latestSat01 = Mathf.Clamp01(_pendingS.Value); _pendingS = null; }
             if (_pendingV.HasValue) { latestVal01 = Mathf.Clamp01(_pendingV.Value); _pendingV = null; }
             if (_pendingHueLocked.HasValue) { latestHueLocked = _pendingHueLocked.Value; _pendingHueLocked = null; }
+
+            if (_pendingControlSlider.HasValue) { latestControlSlider01 = Mathf.Clamp01(_pendingControlSlider.Value); _pendingControlSlider = null; }
+            if (_pendingControlSliderLocked.HasValue) { latestControlSliderLocked = _pendingControlSliderLocked.Value; _pendingControlSliderLocked = null; }
 
             if (_pendingAction != null)
             {
@@ -203,6 +215,9 @@ public class UdpHandReceiver : MonoBehaviour
         float hue = (msg2.slider != null) ? msg2.slider.value : latestHue01;
         bool hueLocked = (msg2.slider != null) ? msg2.slider.locked : latestHueLocked;
 
+        float control = (msg2.controlSlider != null) ? msg2.controlSlider.value : latestControlSlider01;
+        bool controlLocked = (msg2.controlSlider != null) ? msg2.controlSlider.locked : latestControlSliderLocked;
+
         // SV（如果 Left.sv 缺失，则保持上一帧，避免突然跳黑）
         float s = latestSat01;
         float v = latestVal01;
@@ -222,6 +237,9 @@ public class UdpHandReceiver : MonoBehaviour
             _pendingV = v;
             _pendingHueLocked = hueLocked;
             _pendingAction = action;
+            _pendingControlSlider = control;
+            _pendingControlSliderLocked = controlLocked;
+
         }
     }
 

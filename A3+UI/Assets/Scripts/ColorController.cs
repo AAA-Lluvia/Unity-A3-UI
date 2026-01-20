@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// HSV 可视化颜色控制器（HSV-only）
+/// - 启动时把所有模型的“运行时显示颜色”统一设为中性灰（不再默认红色）
 /// - Hue: UdpHandReceiver.latestHue01
 /// - S/V: UdpHandReceiver.latestSat01 / latestVal01
 /// - Shader 兼容 _BaseColor / _Color
@@ -29,10 +30,20 @@ public class ColorController : MonoBehaviour
     [Header("Mapping")]
     public bool invertV = false;
 
+    // =========================
+    // ✅ 启动默认颜色：中性灰
+    // =========================
+    [Header("Startup Default Color")]
+    [Tooltip("开启后：Play 启动时强制把当前模型显示为中性灰，并把 HSV 同步到该颜色。")]
+    public bool forceNeutralGrayOnStart = true;
+
+    [Tooltip("中性灰颜色（默认 50% 灰）。你可以改成更亮/更暗的灰。")]
+    public Color neutralGray = new Color(0.5f, 0.5f, 0.5f, 1f);
+
     [Header("Current HSV (debug)")]
     [Range(0f, 1f)] public float hue01 = 0f;
-    [Range(0f, 1f)] public float sat01 = 1f;
-    [Range(0f, 1f)] public float val01 = 1f;
+    [Range(0f, 1f)] public float sat01 = 0f;   // ✅ 灰色饱和度应为 0
+    [Range(0f, 1f)] public float val01 = 0.5f; // ✅ 灰色明度可配合 neutralGray
 
     [Header("Current Color (debug)")]
     public Color currentColor = Color.white;
@@ -47,12 +58,25 @@ public class ColorController : MonoBehaviour
     {
         CacheOriginalColors();
 
+        // ✅ 先把“默认显示颜色”设为中性灰（不依赖 UDP，不会再红）
+        if (forceNeutralGrayOnStart)
+        {
+            currentColor = neutralGray;
+
+            // 把 HSV 同步到这个灰色（UI/调试一致）
+            Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
+        }
+        else
+        {
+            // 保持 inspector 里的 HSV
+            currentColor = Color.HSVToRGB(hue01, sat01, val01);
+        }
+
         BuildHueTexture();
         BuildSVTexture(force: true);
 
-        // ⚠️ 不强制写默认红色，等 Receiver 数据
-        currentColor = Color.HSVToRGB(hue01, sat01, val01);
         ApplyColorToCurrentModel();
+        UpdateCursors();
     }
 
     // =====================================================
@@ -77,10 +101,8 @@ public class ColorController : MonoBehaviour
         sat01 = Mathf.Clamp01(sat01);
         val01 = Mathf.Clamp01(invertV ? (1f - val01) : val01);
 
-        currentColor = Color.HSVToRGB(hue01, sat01, val01);
-        ApplyColorToCurrentModel();
+        UpdateHSV(hue01, sat01, val01);
     }
-
 
     public void UpdateHSV(float h01, float s01, float v01)
     {
@@ -92,6 +114,7 @@ public class ColorController : MonoBehaviour
             BuildSVTexture(force: true);
 
         currentColor = Color.HSVToRGB(hue01, sat01, val01);
+
         ApplyColorToCurrentModel();
         UpdateCursors();
     }
@@ -99,7 +122,15 @@ public class ColorController : MonoBehaviour
     public void OnModelSwitched()
     {
         CacheOriginalColors();
+
+        // ✅ 你要求“所有模型启动都是中性灰”
+        // 这里确保：切换到新模型时也立刻是灰（直到你进入 ColorSelection 用 UDP 覆盖）
+        currentColor = neutralGray;
+        Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
+
+        BuildSVTexture(force: true);
         ApplyColorToCurrentModel();
+        UpdateCursors();
     }
 
     public void ResetColor()
@@ -107,10 +138,9 @@ public class ColorController : MonoBehaviour
         if (modelManager == null || modelManager.models == null || modelManager.models.Count == 0)
             return;
 
-        if (originalColors == null || originalColors.Length != modelManager.models.Count)
-            CacheOriginalColors();
-
         int idx = modelManager.currentIndex;
+        if (idx < 0 || idx >= modelManager.models.Count) return;
+
         GameObject current = modelManager.models[idx];
         if (current == null) return;
 
@@ -121,16 +151,15 @@ public class ColorController : MonoBehaviour
             return;
         }
 
-        Color c = originalColors[idx];
-        ApplyColorToRenderer(r, c);
+        // ✅ Reset 也回到中性灰（符合你“统一启动颜色”策略）
+        currentColor = neutralGray;
+        ApplyColorToRenderer(r, currentColor);
 
-        currentColor = c;
         Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
-
         BuildSVTexture(force: true);
         UpdateCursors();
 
-        Debug.Log("[Color] 颜色已重置");
+        Debug.Log("[Color] 颜色已重置为中性灰");
     }
 
     // =========================
@@ -209,10 +238,14 @@ public class ColorController : MonoBehaviour
 
     private void ApplyColorToRenderer(Renderer r, Color color)
     {
+        if (r == null) return;
+
+        // 注意：Play 模式使用 r.material 会生成实例（Material (Instance)）
+        // 这里属于“颜色控制”的职责：我们接受实例化，但只写颜色属性，避免改动其它参数。
         Material mat = Application.isPlaying ? r.material : r.sharedMaterial;
         if (mat == null) return;
 
-        // ✅ URP / HDRP
+        // ✅ URP/HDRP
         if (mat.HasProperty("_BaseColor"))
             mat.SetColor("_BaseColor", color);
 
@@ -247,7 +280,7 @@ public class ColorController : MonoBehaviour
     }
 
     // =========================
-    // 原始颜色缓存
+    // 原始颜色缓存（保留）
     // =========================
     private void CacheOriginalColors()
     {

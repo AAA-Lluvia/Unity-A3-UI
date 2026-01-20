@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+
 namespace UIPlugin
 {
     public class HSVColorController : MonoBehaviour
@@ -11,6 +12,7 @@ namespace UIPlugin
         public ModelManager modelManager;
 
         private Material currentMaterial;
+        private Renderer _cachedRenderer;
 
         void Start()
         {
@@ -22,12 +24,24 @@ namespace UIPlugin
             UpdateColor();
         }
 
+        void Update()
+        {
+            // ✅ Slider 可能被 SetValueWithoutNotify 更新，所以每帧强制应用
+            UpdateTargetMaterial();
+            UpdateColor();
+        }
+
         void UpdateTargetMaterial()
         {
+            if (modelManager == null) return;
+
             Renderer r = modelManager.GetCurrentRenderer();
-            if (r != null)
+            if (r == null) return;
+
+            if (_cachedRenderer != r || currentMaterial == null)
             {
-                currentMaterial = r.material;
+                _cachedRenderer = r;
+                currentMaterial = r.material; // 运行时实例材质
             }
         }
 
@@ -35,14 +49,19 @@ namespace UIPlugin
         {
             if (currentMaterial == null) return;
 
-            float h = sliderH.value / 360f;
-            float s = sliderS.value;
-            float v = sliderV.value;
+            float h = (sliderH != null ? sliderH.value : 0f) / 360f;
+            float s = (sliderS != null ? sliderS.value : 0f);
+            float v = (sliderV != null ? sliderV.value : 0f);
 
-            currentMaterial.color = Color.HSVToRGB(h, s, v);
+            Color rgb = Color.HSVToRGB(h, s, v);
+
+            if (currentMaterial.HasProperty("_BaseColor"))
+                currentMaterial.SetColor("_BaseColor", rgb);
+
+            if (currentMaterial.HasProperty("_Color"))
+                currentMaterial.SetColor("_Color", rgb);
         }
 
-        // 👉 给 Shape 切换时调用
         public void OnModelChanged()
         {
             UpdateTargetMaterial();

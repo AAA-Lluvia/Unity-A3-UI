@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3282051697853429713}
   - component: {fileID: 1785636156526437458}
+  - component: {fileID: 1682156243229575482}
   m_Layer: 5
   m_Name: Slider_S
   m_TagString: Untagged
@@ -90,6 +91,25 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1682156243229575482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 29621128060080010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 1785636156526437458}
+  handReceiver: {fileID: 0}
+  source: 2
+  multiply: 1
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &187825104234276483
 GameObject:
   m_ObjectHideFlags: 0
@@ -5905,6 +5925,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1436011112053070668}
   - component: {fileID: 8166041896130387775}
+  - component: {fileID: 7134558218425051141}
   m_Layer: 5
   m_Name: LightXSlider
   m_TagString: Untagged
@@ -5985,6 +6006,25 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7134558218425051141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4105408095594588403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 8166041896130387775}
+  handReceiver: {fileID: 0}
+  source: 0
+  multiply: 360
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &4125101536012878893
 GameObject:
   m_ObjectHideFlags: 0
@@ -6070,6 +6110,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4154837960612702018}
   - component: {fileID: 7734967616202808254}
+  - component: {fileID: 2589718254459114718}
   m_Layer: 5
   m_Name: Slider_H
   m_TagString: Untagged
@@ -6150,6 +6191,25 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2589718254459114718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4170048496282685075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 7734967616202808254}
+  handReceiver: {fileID: 0}
+  source: 1
+  multiply: 360
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &4425735896752840264
 GameObject:
   m_ObjectHideFlags: 0
@@ -6566,6 +6626,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4013356597090021426}
   - component: {fileID: 7978595936077021749}
+  - component: {fileID: 8144931696518951266}
   m_Layer: 5
   m_Name: Slider_V
   m_TagString: Untagged
@@ -6646,6 +6707,25 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8144931696518951266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4711645857232371140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 7978595936077021749}
+  handReceiver: {fileID: 0}
+  source: 3
+  multiply: 1
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &4760111137273432665
 GameObject:
   m_ObjectHideFlags: 0
@@ -6764,6 +6844,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2583897575888521306}
   - component: {fileID: 6783853376453857590}
+  - component: {fileID: 4393060311647075644}
   m_Layer: 5
   m_Name: Slider_ScaleX
   m_TagString: Untagged
@@ -6844,6 +6925,25 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4393060311647075644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4788694368906950059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 6783853376453857590}
+  handReceiver: {fileID: 0}
+  source: 0
+  multiply: 1
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &4848678280565573281
 GameObject:
   m_ObjectHideFlags: 0
@@ -8961,6 +9061,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2408307258035023649}
+  - component: {fileID: 3349644749607979883}
   m_Layer: 5
   m_Name: Step_Color_Panel
   m_TagString: Untagged
@@ -8989,6 +9090,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3349644749607979883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6615899055088489404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b3a395e8a32bc64195b327d4a3769b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sliderH: {fileID: 7734967616202808254}
+  sliderS: {fileID: 1785636156526437458}
+  sliderV: {fileID: 7978595936077021749}
+  modelManager: {fileID: 5438546376665277265}
 --- !u!1 &6619650397024927836
 GameObject:
   m_ObjectHideFlags: 0
@@ -11646,6 +11763,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2114071317699651456}
   - component: {fileID: 2750529057892574908}
+  - component: {fileID: 4331299218235829584}
   m_Layer: 5
   m_Name: Slider_Roughness
   m_TagString: Untagged
@@ -11738,6 +11856,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &4331299218235829584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8835988719416724456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d516b445555244aa902a9e875331e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSlider: {fileID: 2750529057892574908}
+  handReceiver: {fileID: 0}
+  source: 0
+  multiply: 1
+  add: 0
+  debugLog: 1
+  debugLogInterval: 1
 --- !u!1 &8852966444566338565
 GameObject:
   m_ObjectHideFlags: 0
