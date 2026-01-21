@@ -218,10 +218,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 210, y: -360}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6023358740563649886
 CanvasRenderer:
@@ -483,7 +483,7 @@ RectTransform:
   m_Father: {fileID: 4768483311325275071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -857,8 +857,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: ShowColor
         m_Mode: 1
         m_Arguments:
@@ -987,7 +987,7 @@ RectTransform:
   m_Father: {fileID: 1065712205551307474}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1062,10 +1062,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 210, y: -510}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5122105543955729142
 CanvasRenderer:
@@ -2590,7 +2590,7 @@ RectTransform:
   m_Father: {fileID: 5366911409259789172}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2739,9 +2739,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6901250131111648407}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: -60}
   m_SizeDelta: {x: 0, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8104799638145856059
@@ -3763,10 +3763,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 60, y: -360}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8065511853056883565
 CanvasRenderer:
@@ -4740,8 +4740,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: NextStep
         m_Mode: 1
         m_Arguments:
@@ -4797,8 +4797,8 @@ RectTransform:
   - {fileID: 3413599926155780988}
   m_Father: {fileID: 6901250131111648407}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4948,10 +4948,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b3a395e8a32bc64195b327d4a3769b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sliderH: {fileID: 7734967616202808254}
-  sliderS: {fileID: 1785636156526437458}
-  sliderV: {fileID: 7978595936077021749}
-  modelManager: {fileID: 5438546376665277265}
+  colorController: {fileID: 0}
+  hueBar: {fileID: 7768340918165154736}
+  svSquare: {fileID: 3149300657004632478}
+  hueCursor: {fileID: 5891107085905906445}
+  svCursor: {fileID: 5298109124122108430}
 --- !u!114 &3021733794827926951
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5219,7 +5220,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -5274,10 +5275,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 60, y: -210}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1753741497138786230
 CanvasRenderer:
@@ -5699,7 +5700,7 @@ RectTransform:
   m_Father: {fileID: 3286517949065618182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5850,9 +5851,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3550314763936725398}
   - component: {fileID: 2047104928846923876}
-  - component: {fileID: 3315476502758106447}
+  - component: {fileID: 3149300657004632478}
   m_Layer: 5
-  m_Name: ColorPaletteImage
+  m_Name: SV_RawImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5869,13 +5870,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5298109124122108430}
   m_Father: {fileID: 7067899586511325054}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -350}
-  m_SizeDelta: {x: 300, y: 400}
+  m_SizeDelta: {x: 300, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2047104928846923876
 CanvasRenderer:
@@ -5885,7 +5887,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3945271038933826285}
   m_CullTransparentMesh: 1
---- !u!114 &3315476502758106447
+--- !u!114 &3149300657004632478
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5894,27 +5896,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 3945271038933826285}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.98742133, g: 0.98742133, b: 0.98742133, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
 --- !u!1 &4105408095594588403
 GameObject:
   m_ObjectHideFlags: 0
@@ -6021,7 +6020,7 @@ MonoBehaviour:
   targetSlider: {fileID: 8166041896130387775}
   handReceiver: {fileID: 0}
   source: 0
-  multiply: 360
+  multiply: 1
   add: 0
   debugLog: 1
   debugLogInterval: 1
@@ -6327,7 +6326,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -6520,10 +6519,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 210, y: -60}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1075245675856023943
 CanvasRenderer:
@@ -8571,7 +8570,7 @@ RectTransform:
   m_Father: {fileID: 6279060164539256404}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -8613,6 +8612,97 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &6275509235806334627
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5298109124122108430}
+  - component: {fileID: 7729989913778816354}
+  - component: {fileID: 7784633073143808148}
+  - component: {fileID: 3645947546788937654}
+  m_Layer: 5
+  m_Name: SV_Cursor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5298109124122108430
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6275509235806334627}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3550314763936725398}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7729989913778816354
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6275509235806334627}
+  m_CullTransparentMesh: 1
+--- !u!114 &7784633073143808148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6275509235806334627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.06289297, g: 0.061904088, b: 0.061904088, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3645947546788937654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6275509235806334627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_EffectColor: {r: 0.9685534, g: 0.93504995, b: 0.93504995, a: 0.5}
+  m_EffectDistance: {x: 3, y: 4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6306855450392905042
 GameObject:
   m_ObjectHideFlags: 0
@@ -8973,6 +9063,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3550314763936725398}
+  - {fileID: 8887310742527625174}
   m_Father: {fileID: 2408307258035023649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9068,7 +9159,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2408307258035023649
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9102,10 +9193,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b3a395e8a32bc64195b327d4a3769b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sliderH: {fileID: 7734967616202808254}
-  sliderS: {fileID: 1785636156526437458}
-  sliderV: {fileID: 7978595936077021749}
-  modelManager: {fileID: 5438546376665277265}
+  colorController: {fileID: 0}
+  hueBar: {fileID: 7768340918165154736}
+  svSquare: {fileID: 3149300657004632478}
+  hueCursor: {fileID: 5891107085905906445}
+  svCursor: {fileID: 5298109124122108430}
 --- !u!1 &6619650397024927836
 GameObject:
   m_ObjectHideFlags: 0
@@ -9218,6 +9310,79 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &6874401976078192183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8887310742527625174}
+  - component: {fileID: 6994610606536077482}
+  - component: {fileID: 7768340918165154736}
+  m_Layer: 5
+  m_Name: Hue_RawImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8887310742527625174
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6874401976078192183}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 0.1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5891107085905906445}
+  m_Father: {fileID: 7067899586511325054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -600}
+  m_SizeDelta: {x: 300, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &6994610606536077482
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6874401976078192183}
+  m_CullTransparentMesh: 1
+--- !u!114 &7768340918165154736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6874401976078192183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
 --- !u!1 &6910021467134299233
 GameObject:
   m_ObjectHideFlags: 0
@@ -9362,7 +9527,7 @@ RectTransform:
   m_Father: {fileID: 172423896013350844}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9817,10 +9982,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 60, y: -510}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6924469174014990225
 CanvasRenderer:
@@ -10057,10 +10222,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 60, y: -60}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6962221327729926643
 CanvasRenderer:
@@ -10448,8 +10613,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: ShowLight
         m_Mode: 1
         m_Arguments:
@@ -10593,8 +10758,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: ShowOrientation
         m_Mode: 1
         m_Arguments:
@@ -10828,10 +10993,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3413599926155780988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 210, y: -210}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9209214551904290116
 CanvasRenderer:
@@ -11045,8 +11210,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: ShowShape
         m_Mode: 1
         m_Arguments:
@@ -11269,6 +11434,97 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &8532599747756087876
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5891107085905906445}
+  - component: {fileID: 2087381125047149362}
+  - component: {fileID: 4577048308448930033}
+  - component: {fileID: 7208758527105025622}
+  m_Layer: 5
+  m_Name: Hue_Cursor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5891107085905906445
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8532599747756087876}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8887310742527625174}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 20, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2087381125047149362
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8532599747756087876}
+  m_CullTransparentMesh: 1
+--- !u!114 &4577048308448930033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8532599747756087876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.21960786, g: 0.21960786, b: 0.21960786, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7208758527105025622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8532599747756087876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_EffectColor: {r: 0.9622642, g: 0.9622642, b: 0.9622642, a: 0.5}
+  m_EffectDistance: {x: 3, y: -3}
+  m_UseGraphicAlpha: 0
 --- !u!1 &8642651547306259654
 GameObject:
   m_ObjectHideFlags: 0
@@ -11323,6 +11579,7 @@ MonoBehaviour:
   stepColorPanel: {fileID: 6615899055088489404}
   stepMaterialPanel: {fileID: 3384679499285409062}
   stepOrientationPanel: {fileID: 3430622429887336301}
+  progressArea: {fileID: 4760111137273432665}
   lightTab: {fileID: 329864532801159863}
   shapeTab: {fileID: 2289243036040238768}
   colorTab: {fileID: 2460450868859897827}
@@ -11331,6 +11588,14 @@ MonoBehaviour:
   normalColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   activeColor: {r: 1, g: 1, b: 1, a: 1}
   nextButton: {fileID: 2696849737294072092}
+  lastButton: {fileID: 0}
+  autoFindPanels: 0
+  lightPanelNameHint: Step_Light
+  shapePanelNameHint: Step_Shape
+  colorPanelNameHint: Step_Color
+  materialPanelNameHint: Step_Material
+  orientationPanelNameHint: Step_Orientation
+  progressAreaNameHint: ProgressArea
 --- !u!1 &8680297674772743511
 GameObject:
   m_ObjectHideFlags: 0
@@ -11422,7 +11687,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6901250131111648407
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11591,8 +11856,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2106825783162440593}
-        m_TargetAssemblyTypeName: StepPanelSwitcher, Assembly-CSharp
+      - m_Target: {fileID: 7572856383612222898}
+        m_TargetAssemblyTypeName: UIPlugin.StepController, Assembly-CSharp
         m_MethodName: ShowMaterial
         m_Mode: 1
         m_Arguments:
@@ -11731,7 +11996,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -12061,6 +12326,7 @@ GameObject:
   m_Component:
   - component: {fileID: 741560735888630091}
   - component: {fileID: 2106825783162440593}
+  - component: {fileID: 7572856383612222898}
   m_Layer: 5
   m_Name: UIManager
   m_TagString: Untagged
@@ -12094,7 +12360,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9043890656632734255}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9f1fe5018cb9814fa30883c6e0ab369, type: 3}
   m_Name: 
@@ -12106,6 +12372,41 @@ MonoBehaviour:
   orientationPanel: {fileID: 3430622429887336301}
   progressArea: {fileID: 4760111137273432665}
   currentStep: 0
+--- !u!114 &7572856383612222898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9043890656632734255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15a841aebe5c1f74d83155f6177714be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentStep: 0
+  stepLightPanel: {fileID: 8687564794605800985}
+  stepShapePanel: {fileID: 6207531028485201267}
+  stepColorPanel: {fileID: 6615899055088489404}
+  stepMaterialPanel: {fileID: 3384679499285409062}
+  stepOrientationPanel: {fileID: 3430622429887336301}
+  progressArea: {fileID: 4760111137273432665}
+  lightTab: {fileID: 329864532801159863}
+  shapeTab: {fileID: 2289243036040238768}
+  colorTab: {fileID: 2460450868859897827}
+  materialTab: {fileID: 4383515450397590552}
+  orientationTab: {fileID: 1111768537501356617}
+  normalColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  activeColor: {r: 1, g: 1, b: 1, a: 1}
+  nextButton: {fileID: 2696849737294072092}
+  lastButton: {fileID: 0}
+  autoFindPanels: 0
+  lightPanelNameHint: Step_Light
+  shapePanelNameHint: Step_Shape
+  colorPanelNameHint: Step_Color
+  materialPanelNameHint: Step_Material
+  orientationPanelNameHint: Step_Orientation
+  progressAreaNameHint: ProgressArea
 --- !u!1001 &5062750984101536618
 PrefabInstance:
   m_ObjectHideFlags: 0

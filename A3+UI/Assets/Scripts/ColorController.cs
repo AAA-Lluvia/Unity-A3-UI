@@ -1,14 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UIPlugin;
 
-/// <summary>
-/// HSV 可视化颜色控制器（HSV-only）
-/// - 启动时把所有模型的“运行时显示颜色”统一设为中性灰（不再默认红色）
-/// - Hue: UdpHandReceiver.latestHue01
-/// - S/V: UdpHandReceiver.latestSat01 / latestVal01
-/// - Shader 兼容 _BaseColor / _Color
-/// - Renderer 使用 GetComponentInChildren
-/// </summary>
 public class ColorController : MonoBehaviour
 {
     [Header("Model Source")]
@@ -17,70 +11,110 @@ public class ColorController : MonoBehaviour
     [Header("Input Source (UDP Receiver)")]
     public UdpHandReceiver handReceiver;
 
-    [Header("HSV UI (Optional)")]
+    // ========= UI (Runtime Auto Bind) =========
+    [Header("HSV UI (Runtime Auto Bind)")]
     public RawImage svSquare;
     public RawImage hueBar;
     public RectTransform svCursor;
     public RectTransform hueCursor;
 
+    [Header("Auto Bind Runtime UI (Recommended for UI Auto)")]
+    public bool autoBindRuntimeUI = true;
+
+    [Tooltip("用 StepController 作为 UI 根锚点（最稳）")]
+    public StepController stepController;
+
+    [Tooltip("这些名字要和 stepColorPanel 下面的对象名一致")]
+    public string svRawImageName = "SV_RawImage";
+    public string hueRawImageName = "Hue_RawImage";
+    public string svCursorName = "SV_Cursor";
+    public string hueCursorName = "Hue_Cursor";
+
+    [Tooltip("自动绑定重试间隔")]
+    public float autoBindInterval = 0.25f;
+
+    private int _boundUIRootId = 0;
+    private float _nextBindTime = 0f;
+
+    // ========= Texture =========
     [Header("Texture Resolution")]
     public int svResolution = 256;
     public int hueResolution = 512;
 
-    [Header("Mapping")]
-    public bool invertV = false;
+    private Texture2D _svTex;
+    private Texture2D _hueTex;
+    private float _lastHueForSV = -1f;
 
-    // =========================
-    // ✅ 启动默认颜色：中性灰
-    // =========================
-    [Header("Startup Default Color")]
-    [Tooltip("开启后：Play 启动时强制把当前模型显示为中性灰，并把 HSV 同步到该颜色。")]
+    // ========= Default / Reset Color =========
+    [Header("Startup / Reset Color")]
     public bool forceNeutralGrayOnStart = true;
-
-    [Tooltip("中性灰颜色（默认 50% 灰）。你可以改成更亮/更暗的灰。")]
     public Color neutralGray = new Color(0.5f, 0.5f, 0.5f, 1f);
 
     [Header("Current HSV (debug)")]
     [Range(0f, 1f)] public float hue01 = 0f;
-    [Range(0f, 1f)] public float sat01 = 0f;   // ✅ 灰色饱和度应为 0
-    [Range(0f, 1f)] public float val01 = 0.5f; // ✅ 灰色明度可配合 neutralGray
+    [Range(0f, 1f)] public float sat01 = 0f;
+    [Range(0f, 1f)] public float val01 = 0.5f;
 
     [Header("Current Color (debug)")]
     public Color currentColor = Color.white;
 
-    private Texture2D _svTex;
-    private Texture2D _hueTex;
+    [Header("Mapping")]
+    public bool invertV = false;
 
+    // （保留）原始颜色缓存，如你后续要恢复“模型原色”可用
     private Color[] originalColors;
-    private float _lastHueForSV = -1f;
 
     void Start()
     {
-        CacheOriginalColors();
-
-        // ✅ 先把“默认显示颜色”设为中性灰（不依赖 UDP，不会再红）
+        // 1) 先确定默认颜色（中性灰）
         if (forceNeutralGrayOnStart)
         {
             currentColor = neutralGray;
-
-            // 把 HSV 同步到这个灰色（UI/调试一致）
             Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
         }
         else
         {
-            // 保持 inspector 里的 HSV
             currentColor = Color.HSVToRGB(hue01, sat01, val01);
         }
 
-        BuildHueTexture();
-        BuildSVTexture(force: true);
+        // 2) 贴图生成：不依赖 UI 是否绑定成功（关键）
+        EnsureHueTextureBuilt();
+        EnsureSVTextureBuilt(force: true);
 
+        // 3) AutoBind UI（UI Auto 克隆时非常关键）
+        if (autoBindRuntimeUI)
+        {
+            TryAutoBindRuntimeUI(force: true);
+            PushTexturesToUIIfReady();
+            UpdateCursors();
+        }
+
+        // 4) 初始化模型颜色
+        CacheOriginalColors();
         ApplyColorToCurrentModel();
-        UpdateCursors();
+    }
+
+    void Update()
+    {
+        if (!autoBindRuntimeUI) return;
+
+        if (Time.time >= _nextBindTime)
+        {
+            _nextBindTime = Time.time + autoBindInterval;
+
+            // 绑定丢失/尚未绑定 -> 重绑
+            if (svSquare == null || hueBar == null ||
+                svSquare.gameObject == null || hueBar.gameObject == null)
+            {
+                TryAutoBindRuntimeUI(force: true);
+                PushTexturesToUIIfReady();
+                UpdateCursors();
+            }
+        }
     }
 
     // =====================================================
-    // 外部调用：每帧从 Receiver 更新 HSV
+    // 外部调用：从 Receiver 更新 HSV
     // =====================================================
     public void UpdateFromReceiver()
     {
@@ -95,13 +129,13 @@ public class ColorController : MonoBehaviour
         UpdateHSV(h, s, v);
     }
 
-    public void UpdateFromMediapipe(float hue01, float sat01, float val01, bool invertV = false)
+    public void UpdateFromMediapipe(float h01, float s01, float v01, bool invertV = false)
     {
-        hue01 = Mathf.Clamp01(hue01);
-        sat01 = Mathf.Clamp01(sat01);
-        val01 = Mathf.Clamp01(invertV ? (1f - val01) : val01);
+        h01 = Mathf.Clamp01(h01);
+        s01 = Mathf.Clamp01(s01);
+        v01 = Mathf.Clamp01(invertV ? (1f - v01) : v01);
 
-        UpdateHSV(hue01, sat01, val01);
+        UpdateHSV(h01, s01, v01);
     }
 
     public void UpdateHSV(float h01, float s01, float v01)
@@ -110,12 +144,14 @@ public class ColorController : MonoBehaviour
         sat01 = Mathf.Clamp01(s01);
         val01 = Mathf.Clamp01(v01);
 
+        // Hue 变化 -> 重绘 SV
         if (Mathf.Abs(hue01 - _lastHueForSV) > 0.001f)
-            BuildSVTexture(force: true);
+            EnsureSVTextureBuilt(force: true);
 
         currentColor = Color.HSVToRGB(hue01, sat01, val01);
 
         ApplyColorToCurrentModel();
+        PushTexturesToUIIfReady();
         UpdateCursors();
     }
 
@@ -123,58 +159,43 @@ public class ColorController : MonoBehaviour
     {
         CacheOriginalColors();
 
-        // ✅ 你要求“所有模型启动都是中性灰”
-        // 这里确保：切换到新模型时也立刻是灰（直到你进入 ColorSelection 用 UDP 覆盖）
+        // 切模型也回到中性灰（你的策略）
         currentColor = neutralGray;
         Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
 
-        BuildSVTexture(force: true);
+        EnsureSVTextureBuilt(force: true);
         ApplyColorToCurrentModel();
+
+        PushTexturesToUIIfReady();
         UpdateCursors();
     }
 
+    // ✅ 必须存在：InteractionManager 会调用
+    // Reset = 回到中性灰 + 同步 HSV + 更新 UI + 应用到当前模型
     public void ResetColor()
     {
-        if (modelManager == null || modelManager.models == null || modelManager.models.Count == 0)
-            return;
-
-        int idx = modelManager.currentIndex;
-        if (idx < 0 || idx >= modelManager.models.Count) return;
-
-        GameObject current = modelManager.models[idx];
-        if (current == null) return;
-
-        Renderer r = current.GetComponentInChildren<Renderer>();
-        if (r == null)
-        {
-            Debug.LogError("[Color] ResetColor: Renderer not found.");
-            return;
-        }
-
-        // ✅ Reset 也回到中性灰（符合你“统一启动颜色”策略）
         currentColor = neutralGray;
-        ApplyColorToRenderer(r, currentColor);
-
         Color.RGBToHSV(currentColor, out hue01, out sat01, out val01);
-        BuildSVTexture(force: true);
+
+        EnsureSVTextureBuilt(force: true);
+        ApplyColorToCurrentModel();
+
+        PushTexturesToUIIfReady();
         UpdateCursors();
 
-        Debug.Log("[Color] 颜色已重置为中性灰");
+        Debug.Log("[ColorController] ResetColor -> Neutral Gray");
     }
 
-    // =========================
-    // 贴图生成（可选）
-    // =========================
-    private void BuildHueTexture()
+    // =====================================================
+    // Texture Build (IMPORTANT: do NOT depend on UI refs)
+    // =====================================================
+    private void EnsureHueTextureBuilt()
     {
-        if (hueBar == null) return;
+        if (_hueTex != null && _hueTex.width == hueResolution) return;
 
-        if (_hueTex == null || _hueTex.width != hueResolution)
-        {
-            _hueTex = new Texture2D(hueResolution, 1, TextureFormat.RGBA32, false);
-            _hueTex.wrapMode = TextureWrapMode.Clamp;
-            _hueTex.filterMode = FilterMode.Bilinear;
-        }
+        _hueTex = new Texture2D(hueResolution, 1, TextureFormat.RGBA32, false);
+        _hueTex.wrapMode = TextureWrapMode.Clamp;
+        _hueTex.filterMode = FilterMode.Bilinear;
 
         for (int x = 0; x < hueResolution; x++)
         {
@@ -182,12 +203,10 @@ public class ColorController : MonoBehaviour
             _hueTex.SetPixel(x, 0, Color.HSVToRGB(h, 1f, 1f));
         }
         _hueTex.Apply();
-        hueBar.texture = _hueTex;
     }
 
-    private void BuildSVTexture(bool force)
+    private void EnsureSVTextureBuilt(bool force)
     {
-        if (svSquare == null) return;
         if (!force && Mathf.Abs(hue01 - _lastHueForSV) < 0.001f) return;
 
         _lastHueForSV = hue01;
@@ -209,12 +228,27 @@ public class ColorController : MonoBehaviour
             }
         }
         _svTex.Apply();
-        svSquare.texture = _svTex;
     }
 
-    // =========================
-    // ⭐ 核心：写颜色到 Renderer
-    // =========================
+    private void PushTexturesToUIIfReady()
+    {
+        // UI 可能后绑定，所以每次都尝试赋值（非常轻）
+        if (hueBar != null)
+        {
+            EnsureHueTextureBuilt();
+            hueBar.texture = _hueTex;
+        }
+
+        if (svSquare != null)
+        {
+            if (_svTex == null) EnsureSVTextureBuilt(force: true);
+            svSquare.texture = _svTex;
+        }
+    }
+
+    // =====================================================
+    // Apply Color to Model
+    // =====================================================
     private void ApplyColorToCurrentModel()
     {
         if (modelManager == null || modelManager.models == null || modelManager.models.Count == 0)
@@ -226,62 +260,106 @@ public class ColorController : MonoBehaviour
         GameObject current = modelManager.models[idx];
         if (current == null) return;
 
-        Renderer r = current.GetComponentInChildren<Renderer>();
+        Renderer r = current.GetComponentInChildren<Renderer>(true);
         if (r == null)
         {
-            Debug.LogWarning("[Color] ApplyColor: Renderer not found.");
+            Debug.LogWarning("[ColorController] Renderer not found on current model.");
             return;
         }
 
-        ApplyColorToRenderer(r, currentColor);
-    }
-
-    private void ApplyColorToRenderer(Renderer r, Color color)
-    {
-        if (r == null) return;
-
-        // 注意：Play 模式使用 r.material 会生成实例（Material (Instance)）
-        // 这里属于“颜色控制”的职责：我们接受实例化，但只写颜色属性，避免改动其它参数。
+        // 这里只改颜色属性（不动 smoothness/metallic 等）
+        // 你如果仍担心 material 实例化影响材质控制，请把 MaterialController 的实例管理逻辑统一掉
         Material mat = Application.isPlaying ? r.material : r.sharedMaterial;
         if (mat == null) return;
 
-        // ✅ URP/HDRP
-        if (mat.HasProperty("_BaseColor"))
-            mat.SetColor("_BaseColor", color);
-
-        // ✅ Built-in Standard
-        if (mat.HasProperty("_Color"))
-            mat.SetColor("_Color", color);
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", currentColor);
+        if (mat.HasProperty("_Color")) mat.SetColor("_Color", currentColor);
     }
 
-    // =========================
-    // Cursor 更新（可选）
-    // =========================
+    // =====================================================
+    // Cursors
+    // =====================================================
     private void UpdateCursors()
     {
         if (svSquare != null && svCursor != null)
         {
             RectTransform rt = svSquare.rectTransform;
             Vector2 size = rt.rect.size;
-            svCursor.anchoredPosition = new Vector2(
-                Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, sat01),
-                Mathf.Lerp(-size.y * 0.5f, size.y * 0.5f, val01)
-            );
+
+            float x = Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, sat01);
+            float y = Mathf.Lerp(-size.y * 0.5f, size.y * 0.5f, val01);
+            svCursor.anchoredPosition = new Vector2(x, y);
         }
 
         if (hueBar != null && hueCursor != null)
         {
             RectTransform rt = hueBar.rectTransform;
             Vector2 size = rt.rect.size;
-            hueCursor.anchoredPosition = new Vector2(
-                Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, hue01), 0f
-            );
+
+            float x = Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, hue01);
+            hueCursor.anchoredPosition = new Vector2(x, 0f);
         }
     }
 
-    // =========================
-    // 原始颜色缓存（保留）
-    // =========================
+    // =====================================================
+    // Auto Bind Runtime UI
+    // =====================================================
+    private void TryAutoBindRuntimeUI(bool force)
+    {
+        if (stepController == null)
+        {
+#if UNITY_2023_1_OR_NEWER
+            stepController = Object.FindFirstObjectByType<StepController>(FindObjectsInactive.Include);
+#else
+            stepController = FindObjectOfType<StepController>(true);
+#endif
+            if (stepController == null) return;
+        }
+
+        GameObject colorPanel = stepController.stepColorPanel;
+        if (colorPanel == null) return;
+
+        int rootId = colorPanel.GetInstanceID();
+        if (!force && _boundUIRootId == rootId && svSquare != null && hueBar != null) return;
+
+        svSquare = FindRawImageByName(colorPanel.transform, svRawImageName);
+        hueBar = FindRawImageByName(colorPanel.transform, hueRawImageName);
+        svCursor = FindRectByName(colorPanel.transform, svCursorName);
+        hueCursor = FindRectByName(colorPanel.transform, hueCursorName);
+
+        if (svSquare != null || hueBar != null)
+        {
+            _boundUIRootId = rootId;
+            Debug.Log($"[ColorController] Runtime UI bound -> panel={colorPanel.name}, sv={(svSquare != null)}, hue={(hueBar != null)}");
+        }
+        else
+        {
+            Debug.LogWarning($"[ColorController] Runtime UI bind failed under {colorPanel.name}. " +
+                             $"Check names: SV={svRawImageName}, Hue={hueRawImageName}");
+        }
+    }
+
+    private RawImage FindRawImageByName(Transform root, string name)
+    {
+        if (root == null || string.IsNullOrEmpty(name)) return null;
+        var raws = root.GetComponentsInChildren<RawImage>(true);
+        foreach (var r in raws)
+            if (r != null && r.name == name) return r;
+        return null;
+    }
+
+    private RectTransform FindRectByName(Transform root, string name)
+    {
+        if (root == null || string.IsNullOrEmpty(name)) return null;
+        var rects = root.GetComponentsInChildren<RectTransform>(true);
+        foreach (var rt in rects)
+            if (rt != null && rt.name == name) return rt;
+        return null;
+    }
+
+    // =====================================================
+    // Original color cache (optional)
+    // =====================================================
     private void CacheOriginalColors()
     {
         if (modelManager == null || modelManager.models == null) return;
@@ -292,13 +370,9 @@ public class ColorController : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             GameObject obj = modelManager.models[i];
-            if (obj == null)
-            {
-                originalColors[i] = Color.white;
-                continue;
-            }
+            if (obj == null) { originalColors[i] = Color.white; continue; }
 
-            Renderer r = obj.GetComponentInChildren<Renderer>();
+            Renderer r = obj.GetComponentInChildren<Renderer>(true);
             if (r != null && r.sharedMaterial != null)
                 originalColors[i] = r.sharedMaterial.color;
             else

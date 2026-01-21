@@ -3,7 +3,20 @@ guid: 15a841aebe5c1f74d83155f6177714be
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - stepLightPanel: {instanceID: 0}
+  - stepShapePanel: {instanceID: 0}
+  - stepColorPanel: {instanceID: 0}
+  - stepMaterialPanel: {instanceID: 0}
+  - stepOrientationPanel: {instanceID: 0}
+  - progressArea: {instanceID: 0}
+  - lightTab: {instanceID: 0}
+  - shapeTab: {instanceID: 0}
+  - colorTab: {instanceID: 0}
+  - materialTab: {instanceID: 0}
+  - orientationTab: {instanceID: 0}
+  - nextButton: {instanceID: 0}
+  - lastButton: {instanceID: 0}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

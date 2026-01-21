@@ -501,15 +501,22 @@ MonoBehaviour:
   hueBar: {fileID: 0}
   svCursor: {fileID: 0}
   hueCursor: {fileID: 0}
+  autoBindRuntimeUI: 1
+  stepController: {fileID: 0}
+  svRawImageName: SV_RawImage
+  hueRawImageName: Hue_RawImage
+  svCursorName: SV_Cursor
+  hueCursorName: Hue_Cursor
+  autoBindInterval: 0.25
   svResolution: 256
   hueResolution: 512
-  invertV: 0
   forceNeutralGrayOnStart: 1
   neutralGray: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   hue01: 0
   sat01: 1
   val01: 1
   currentColor: {r: 1, g: 1, b: 1, a: 1}
+  invertV: 0
 --- !u!114 &637281562
 MonoBehaviour:
   m_ObjectHideFlags: 0

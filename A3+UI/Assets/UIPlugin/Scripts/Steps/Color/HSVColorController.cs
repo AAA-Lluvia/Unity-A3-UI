@@ -3,69 +3,52 @@ using UnityEngine.UI;
 
 namespace UIPlugin
 {
-    public class HSVColorController : MonoBehaviour
+    /// <summary>
+    /// HSV UI 显示器（只读）
+    /// - 不写模型
+    /// - 不碰 Renderer / Material
+    /// - 只显示 ColorController 里的 HSV
+    /// </summary>
+    public class HSVColorView : MonoBehaviour
     {
-        public Slider sliderH;
-        public Slider sliderS;
-        public Slider sliderV;
+        [Header("HSV Source")]
+        public ColorController colorController;
 
-        public ModelManager modelManager;
+        [Header("UI")]
+        public RawImage hueBar;
+        public RawImage svSquare;
+        public RectTransform hueCursor;
+        public RectTransform svCursor;
 
-        private Material currentMaterial;
-        private Renderer _cachedRenderer;
-
-        void Start()
+        void LateUpdate()
         {
-            sliderH.onValueChanged.AddListener(_ => UpdateColor());
-            sliderS.onValueChanged.AddListener(_ => UpdateColor());
-            sliderV.onValueChanged.AddListener(_ => UpdateColor());
+            if (colorController == null) return;
 
-            UpdateTargetMaterial();
-            UpdateColor();
+            UpdateCursors();
         }
 
-        void Update()
+        void UpdateCursors()
         {
-            // ✅ Slider 可能被 SetValueWithoutNotify 更新，所以每帧强制应用
-            UpdateTargetMaterial();
-            UpdateColor();
-        }
-
-        void UpdateTargetMaterial()
-        {
-            if (modelManager == null) return;
-
-            Renderer r = modelManager.GetCurrentRenderer();
-            if (r == null) return;
-
-            if (_cachedRenderer != r || currentMaterial == null)
+            // Hue Cursor
+            if (hueBar != null && hueCursor != null)
             {
-                _cachedRenderer = r;
-                currentMaterial = r.material; // 运行时实例材质
+                RectTransform rt = hueBar.rectTransform;
+                float w = rt.rect.width;
+                float x = Mathf.Lerp(-w * 0.5f, w * 0.5f, colorController.hue01);
+                hueCursor.anchoredPosition = new Vector2(x, 0f);
             }
-        }
 
-        void UpdateColor()
-        {
-            if (currentMaterial == null) return;
+            // SV Cursor
+            if (svSquare != null && svCursor != null)
+            {
+                RectTransform rt = svSquare.rectTransform;
+                Vector2 size = rt.rect.size;
 
-            float h = (sliderH != null ? sliderH.value : 0f) / 360f;
-            float s = (sliderS != null ? sliderS.value : 0f);
-            float v = (sliderV != null ? sliderV.value : 0f);
+                float x = Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, colorController.sat01);
+                float y = Mathf.Lerp(-size.y * 0.5f, size.y * 0.5f, colorController.val01);
 
-            Color rgb = Color.HSVToRGB(h, s, v);
-
-            if (currentMaterial.HasProperty("_BaseColor"))
-                currentMaterial.SetColor("_BaseColor", rgb);
-
-            if (currentMaterial.HasProperty("_Color"))
-                currentMaterial.SetColor("_Color", rgb);
-        }
-
-        public void OnModelChanged()
-        {
-            UpdateTargetMaterial();
-            UpdateColor();
+                svCursor.anchoredPosition = new Vector2(x, y);
+            }
         }
     }
 }
