@@ -4,19 +4,31 @@ using UnityEngine.UI;
 namespace UIPlugin
 {
     /// <summary>
-    /// ✅ Unified StepController (方案A最终版)
-    /// - 取代 StepPanelSwitcher + 老 StepController
-    /// - 唯一真理源：负责所有 Step Panel 的显隐 + progressArea 显隐
-    /// - 兼容 InteractionManager.SetStepByState(InteractionState)
-    /// - 提供 Tab / Next / Last 按钮的公共函数
+    /// ✅ Unified StepController (最终稳定版)
+    /// - 唯一 UI 步骤控制源
+    /// - 控制所有 Step Panel 的显隐
+    /// - 与 InteractionManager.SetStepByState 完全对齐
     /// </summary>
     public class StepController : MonoBehaviour
     {
-        public enum Step { Light = 0, Shape = 1, Color = 2, Material = 3, Orientation = 4 }
+        public enum Step
+        {
+            Light = 0,
+            Shape = 1,
+            Color = 2,
+            Material = 3,
+            Orientation = 4
+        }
 
+        // =========================
+        // Step State
+        // =========================
         [Header("Step State")]
         public Step currentStep = Step.Light;
 
+        // =========================
+        // Step Panels（必须绑定）
+        // =========================
         [Header("Step Panels (MUST)")]
         public GameObject stepLightPanel;
         public GameObject stepShapePanel;
@@ -24,48 +36,50 @@ namespace UIPlugin
         public GameObject stepMaterialPanel;
         public GameObject stepOrientationPanel;
 
+        // =========================
+        // Global Areas（可选）
+        // =========================
         [Header("Global Areas (Optional)")]
-        public GameObject progressArea;     // 来自旧 StepPanelSwitcher
+        public GameObject progressArea;
 
+        // =========================
+        // Top Tabs（可选）
+        // =========================
         [Header("Top Tabs (Optional)")]
-        public Button lightTab, shapeTab, colorTab, materialTab, orientationTab;
+        public Button lightTab;
+        public Button shapeTab;
+        public Button colorTab;
+        public Button materialTab;
+        public Button orientationTab;
 
+        // =========================
+        // Tab Colors
+        // =========================
         [Header("Tab Colors")]
         public Color normalColor = Color.gray;
         public Color activeColor = Color.white;
 
+        // =========================
+        // Bottom Buttons（可选）
+        // =========================
         [Header("Bottom Buttons (Optional)")]
         public Button nextButton;
         public Button lastButton;
 
-        [Header("Auto Bind (Optional)")]
-        [Tooltip("若 UI 是运行时生成/Prefab替换导致引用丢失，可开启自动查找。")]
-        public bool autoFindPanels = false;
-
-        [Tooltip("Auto Find 时：用名字包含关键字匹配面板（例如 Step_Light_Panel）。")]
-        public string lightPanelNameHint = "Step_Light";
-        public string shapePanelNameHint = "Step_Shape";
-        public string colorPanelNameHint = "Step_Color";
-        public string materialPanelNameHint = "Step_Material";
-        public string orientationPanelNameHint = "Step_Orientation";
-        public string progressAreaNameHint = "ProgressArea";
-
         void Start()
         {
-            if (autoFindPanels) AutoFindRefs();
             RefreshUI(forceLog: true);
         }
 
         void OnEnable()
         {
-            // UI 如果被重新激活，确保状态正确
-            if (autoFindPanels) AutoFindRefs();
+            // UI 被重新激活时，确保状态正确
             RefreshUI(forceLog: false);
         }
 
-        // =========================
-        // InteractionManager 调用
-        // =========================
+        // =========================================================
+        // InteractionManager → UI 的唯一入口
+        // =========================================================
         public void SetStepByState(InteractionState state)
         {
             switch (state)
@@ -73,22 +87,29 @@ namespace UIPlugin
                 case InteractionState.BackgroundSelection:
                     currentStep = Step.Light;
                     break;
+
                 case InteractionState.ShapeSelection:
                     currentStep = Step.Shape;
                     break;
+
                 case InteractionState.ColorSelection:
                     currentStep = Step.Color;
                     break;
+
                 case InteractionState.MaterialRoughness:
                     currentStep = Step.Material;
                     break;
+
+                // ✅ 关键修改点：LightControl 映射到 Orientation
                 case InteractionState.LightControl:
-                    // 你当前把 LightControl 也映射到 Light tab
-                    currentStep = Step.Light;
+                    currentStep = Step.Orientation;
                     break;
+
+                // Done 仍然停在 Orientation
                 case InteractionState.Done:
                     currentStep = Step.Orientation;
                     break;
+
                 default:
                     currentStep = Step.Light;
                     break;
@@ -97,14 +118,14 @@ namespace UIPlugin
             RefreshUI(forceLog: false);
         }
 
-        // =========================
+        // =========================================================
         // 给 Tab / Button 绑定用
-        // =========================
-        public void ShowLight() => SetStep((int)Step.Light);
-        public void ShowShape() => SetStep((int)Step.Shape);
-        public void ShowColor() => SetStep((int)Step.Color);
-        public void ShowMaterial() => SetStep((int)Step.Material);
-        public void ShowOrientation() => SetStep((int)Step.Orientation);
+        // =========================================================
+        public void ShowLight()        => SetStep((int)Step.Light);
+        public void ShowShape()        => SetStep((int)Step.Shape);
+        public void ShowColor()        => SetStep((int)Step.Color);
+        public void ShowMaterial()     => SetStep((int)Step.Material);
+        public void ShowOrientation()  => SetStep((int)Step.Orientation);
 
         public void SetStep(int stepIndex)
         {
@@ -132,46 +153,50 @@ namespace UIPlugin
             }
         }
 
-        // =========================
-        // 核心：刷新显隐 + Tab 高亮
-        // =========================
+        // =========================================================
+        // 核心：刷新 UI 显隐 + Tab 高亮
+        // =========================================================
         public void RefreshUI(bool forceLog)
         {
             if (!EnsurePanelRefs(forceLog))
                 return;
 
-            // 1) Hide All
+            // 1️⃣ 关闭所有面板
             stepLightPanel.SetActive(false);
             stepShapePanel.SetActive(false);
             stepColorPanel.SetActive(false);
             stepMaterialPanel.SetActive(false);
             stepOrientationPanel.SetActive(false);
 
-            // 2) Show Current
+            // 2️⃣ 打开当前面板
             switch (currentStep)
             {
-                case Step.Light: stepLightPanel.SetActive(true); break;
-                case Step.Shape: stepShapePanel.SetActive(true); break;
-                case Step.Color: stepColorPanel.SetActive(true); break;
-                case Step.Material: stepMaterialPanel.SetActive(true); break;
-                case Step.Orientation: stepOrientationPanel.SetActive(true); break;
+                case Step.Light:        stepLightPanel.SetActive(true); break;
+                case Step.Shape:        stepShapePanel.SetActive(true); break;
+                case Step.Color:        stepColorPanel.SetActive(true); break;
+                case Step.Material:     stepMaterialPanel.SetActive(true); break;
+                case Step.Orientation:  stepOrientationPanel.SetActive(true); break;
             }
 
-            // 3) progressArea 逻辑（完全覆盖旧 StepPanelSwitcher）
+            // 3️⃣ progressArea 显隐逻辑
             if (progressArea != null)
             {
-                bool showProgress = (currentStep == Step.Color || currentStep == Step.Material || currentStep == Step.Orientation);
+                bool showProgress =
+                    currentStep == Step.Color ||
+                    currentStep == Step.Material ||
+                    currentStep == Step.Orientation;
+
                 progressArea.SetActive(showProgress);
             }
 
-            // 4) Tab 高亮（可选）
-            SetTabColor(lightTab, currentStep == Step.Light);
-            SetTabColor(shapeTab, currentStep == Step.Shape);
-            SetTabColor(colorTab, currentStep == Step.Color);
-            SetTabColor(materialTab, currentStep == Step.Material);
-            SetTabColor(orientationTab, currentStep == Step.Orientation);
+            // 4️⃣ Tab 高亮
+            SetTabColor(lightTab,        currentStep == Step.Light);
+            SetTabColor(shapeTab,        currentStep == Step.Shape);
+            SetTabColor(colorTab,        currentStep == Step.Color);
+            SetTabColor(materialTab,     currentStep == Step.Material);
+            SetTabColor(orientationTab,  currentStep == Step.Orientation);
 
-            // 5) Next/Last 按钮显示（可选）
+            // 5️⃣ Next / Last 按钮
             if (nextButton != null)
                 nextButton.gameObject.SetActive(currentStep != Step.Orientation);
 
@@ -179,6 +204,9 @@ namespace UIPlugin
                 lastButton.gameObject.SetActive(currentStep != Step.Light);
         }
 
+        // =========================================================
+        // Helpers
+        // =========================================================
         void SetTabColor(Button btn, bool active)
         {
             if (btn == null) return;
@@ -187,13 +215,8 @@ namespace UIPlugin
             btn.colors = colors;
         }
 
-        // =========================
-        // 引用检查 / 自动查找
-        // =========================
         bool EnsurePanelRefs(bool log)
         {
-            if (autoFindPanels) AutoFindRefs();
-
             bool ok =
                 stepLightPanel != null &&
                 stepShapePanel != null &&
@@ -204,42 +227,16 @@ namespace UIPlugin
             if (!ok && log)
             {
                 Debug.LogWarning(
-                    "[StepController] Missing panel refs. " +
-                    $"Light={(stepLightPanel != null)} " +
-                    $"Shape={(stepShapePanel != null)} " +
-                    $"Color={(stepColorPanel != null)} " +
-                    $"Material={(stepMaterialPanel != null)} " +
-                    $"Orientation={(stepOrientationPanel != null)}"
+                    "[StepController] Missing panel references. " +
+                    $"Light={stepLightPanel != null}, " +
+                    $"Shape={stepShapePanel != null}, " +
+                    $"Color={stepColorPanel != null}, " +
+                    $"Material={stepMaterialPanel != null}, " +
+                    $"Orientation={stepOrientationPanel != null}"
                 );
             }
+
             return ok;
-        }
-
-        void AutoFindRefs()
-        {
-            // 只在缺失时才找，避免你手动绑定的被覆盖
-            if (stepLightPanel == null) stepLightPanel = FindByNameHint(lightPanelNameHint);
-            if (stepShapePanel == null) stepShapePanel = FindByNameHint(shapePanelNameHint);
-            if (stepColorPanel == null) stepColorPanel = FindByNameHint(colorPanelNameHint);
-            if (stepMaterialPanel == null) stepMaterialPanel = FindByNameHint(materialPanelNameHint);
-            if (stepOrientationPanel == null) stepOrientationPanel = FindByNameHint(orientationPanelNameHint);
-            if (progressArea == null && !string.IsNullOrEmpty(progressAreaNameHint))
-                progressArea = FindByNameHint(progressAreaNameHint);
-        }
-
-        GameObject FindByNameHint(string hint)
-        {
-            if (string.IsNullOrEmpty(hint)) return null;
-
-            Transform[] all = GameObject.FindObjectsOfType<Transform>(true);
-            for (int i = 0; i < all.Length; i++)
-            {
-                var t = all[i];
-                if (t == null) continue;
-                if (t.name != null && t.name.Contains(hint))
-                    return t.gameObject;
-            }
-            return null;
         }
     }
 }

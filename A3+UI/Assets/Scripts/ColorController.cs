@@ -66,6 +66,10 @@ public class ColorController : MonoBehaviour
 
     void Start()
     {
+        // ✅ Auto UI 情况：Receiver 可能晚出现，先尝试找一次（不改变逻辑，只增强稳定性）
+        if (handReceiver == null)
+            handReceiver = FindObjectOfType<UdpHandReceiver>(true);
+
         // 1) 先确定默认颜色（中性灰）
         if (forceNeutralGrayOnStart)
         {
@@ -96,11 +100,19 @@ public class ColorController : MonoBehaviour
 
     void Update()
     {
+        // ✅ 注意：我们仍然不在 Update() 里自动读取 Receiver 来改颜色
+        // 颜色更新只由 InteractionManager 在 ColorSelection 阶段调用 UpdateFromMediapipe() 完成
+        // 这样不会因为你在 Shape/Material/Light 阶段把 Hue 当通用 slider 而误改颜色。
+
         if (!autoBindRuntimeUI) return;
 
         if (Time.time >= _nextBindTime)
         {
             _nextBindTime = Time.time + autoBindInterval;
+
+            // ✅ Auto UI：Receiver/StepController 可能运行时出现，补一次自动绑定
+            if (handReceiver == null)
+                handReceiver = FindObjectOfType<UdpHandReceiver>(true);
 
             // 绑定丢失/尚未绑定 -> 重绑
             if (svSquare == null || hueBar == null ||
@@ -129,6 +141,7 @@ public class ColorController : MonoBehaviour
         UpdateHSV(h, s, v);
     }
 
+    // ✅ InteractionManager 当前会调用这个（ColorSelection Preview 时每帧喂入）
     public void UpdateFromMediapipe(float h01, float s01, float v01, bool invertV = false)
     {
         h01 = Mathf.Clamp01(h01);
@@ -171,7 +184,6 @@ public class ColorController : MonoBehaviour
     }
 
     // ✅ 必须存在：InteractionManager 会调用
-    // Reset = 回到中性灰 + 同步 HSV + 更新 UI + 应用到当前模型
     public void ResetColor()
     {
         currentColor = neutralGray;
@@ -232,7 +244,6 @@ public class ColorController : MonoBehaviour
 
     private void PushTexturesToUIIfReady()
     {
-        // UI 可能后绑定，所以每次都尝试赋值（非常轻）
         if (hueBar != null)
         {
             EnsureHueTextureBuilt();
@@ -267,8 +278,6 @@ public class ColorController : MonoBehaviour
             return;
         }
 
-        // 这里只改颜色属性（不动 smoothness/metallic 等）
-        // 你如果仍担心 material 实例化影响材质控制，请把 MaterialController 的实例管理逻辑统一掉
         Material mat = Application.isPlaying ? r.material : r.sharedMaterial;
         if (mat == null) return;
 
@@ -286,6 +295,8 @@ public class ColorController : MonoBehaviour
             RectTransform rt = svSquare.rectTransform;
             Vector2 size = rt.rect.size;
 
+            // 注意：这里光标显示的是当前 val01
+            // 如果你 UI 的 V 轴视觉上是“上亮下暗”，但你的输入是相反，可在 IM 调用 UpdateFromMediapipe 时 invertV=true
             float x = Mathf.Lerp(-size.x * 0.5f, size.x * 0.5f, sat01);
             float y = Mathf.Lerp(-size.y * 0.5f, size.y * 0.5f, val01);
             svCursor.anchoredPosition = new Vector2(x, y);

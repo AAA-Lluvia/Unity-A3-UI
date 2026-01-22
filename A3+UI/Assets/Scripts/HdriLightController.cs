@@ -9,6 +9,10 @@ using UnityEngine;
 /// - V2：通过 sliderDelta 调用 AdjustExposure(delta)/AdjustRotation(delta)（增量）
 /// - V2(Absolute)：通过 slider01 调用 SetExposureNormalized01/SetRotationNormalized01（绝对值）
 /// - ✅ HDRI 切换：SetHDRIIndex/NextHDRI/PreviousHDRI（用于你的第一阶段 BackgroundSelection）
+///
+/// ✅ 新增：SetExposureAbsolute(exposure)
+/// - UI 使用绝对曝光更直观：exposureMin~exposureMax
+/// - 内部仍复用 SetExposureNormalized01(t01)
 /// =======================================================
 public class HdriLightController : MonoBehaviour
 {
@@ -20,7 +24,7 @@ public class HdriLightController : MonoBehaviour
     public bool assignToRenderSettings = true;
 
     // =======================================================
-    // ✅ 新增：HDRI 列表切换（整合进本脚本）
+    // ✅ HDRI 列表切换（整合进本脚本）
     // =======================================================
     [Header("✅ HDRI 列表切换（Skybox/Panoramic）")]
     [Tooltip("8 张 HDRI 贴图（.hdr/.exr）。会写入 skyboxMaterial 的 _MainTex（Pano）。")]
@@ -87,14 +91,24 @@ public class HdriLightController : MonoBehaviour
     public float pitchMaxDegrees = 45f;
 
     // -------------------------
-    // 约束
+    // ✅ 约束（真实写入 Skybox 的曝光范围）
     // -------------------------
-    [Header("曝光范围")]
+    [Header("曝光范围（写入 Skybox _Exposure）")]
     [Tooltip("最小曝光值（若 Skybox Shader 支持 _Exposure）")]
     public float minExposure = 0.2f;
 
     [Tooltip("最大曝光值")]
     public float maxExposure = 3.5f;
+
+    // -------------------------
+    // ✅ 新增：UI 绝对曝光区间（更直观）
+    // -------------------------
+    [Header("UI 绝对曝光范围（用于 SetExposureAbsolute）")]
+    [Tooltip("UI 绝对曝光滑条的最小值（只用于映射，不直接写入材质）。")]
+    public float exposureMin = 0f;
+
+    [Tooltip("UI 绝对曝光滑条的最大值（只用于映射，不直接写入材质）。")]
+    public float exposureMax = 8f;
 
     // -------------------------
     // 反射探针更新
@@ -203,6 +217,13 @@ public class HdriLightController : MonoBehaviour
         _lastAppliedYaw = currentYaw;
         _lastAppliedExposure = currentExposure;
 
+        // ✅ 兼容：如果 UI 绝对区间没设置好，则用真实曝光范围兜底
+        if (exposureMax <= exposureMin)
+        {
+            exposureMin = minExposure;
+            exposureMax = maxExposure;
+        }
+
         ApplyToSkybox(force: true);
     }
 
@@ -286,23 +307,19 @@ public class HdriLightController : MonoBehaviour
         }
         else
         {
-            // 兜底：如果你 shader 改了属性名，这里给出提示
             Debug.LogWarning($"HdriLightController：Skybox 材质不包含贴图属性 {panoramicTextureProperty}，请检查 shader 或修改 panoramicTextureProperty。");
         }
 
         RenderSettings.skybox = skyboxMaterial;
 
-        // 视为“环境变化很大”
         _envDirty = true;
         _probeDirty = true;
 
         if (refreshOnHDRISwitch && forceRefresh)
         {
-            // 立即刷新 GI（不走节流）
             if (updateDynamicGI)
                 DynamicGI.UpdateEnvironment();
 
-            // 刷新反射探针（不走 idle）
             if (updateReflectionProbes && reflectionProbes != null)
             {
                 StartCoroutine(RenderProbesNextFrame());
@@ -310,7 +327,6 @@ public class HdriLightController : MonoBehaviour
         }
         else
         {
-            // 走原有节流逻辑
             if (!updateProbeOnlyWhenIdle)
                 TryRenderProbeIfDirty();
 
@@ -331,6 +347,26 @@ public class HdriLightController : MonoBehaviour
             return skyboxMaterial.GetTexture(panoramicTextureProperty);
 
         return null;
+    }
+
+    // =======================================================
+    // ✅ 新增：UI 绝对曝光接口（最小改动）
+    // =======================================================
+    /// <summary>
+    /// UI 传入绝对曝光值（exposureMin~exposureMax），内部映射到 0..1 后复用 SetExposureNormalized01。
+    /// </summary>
+    public void SetExposureAbsolute(float exposure)
+    {
+        if (exposureMax <= exposureMin)
+        {
+            // 兜底：避免除零
+            exposureMin = minExposure;
+            exposureMax = maxExposure;
+            if (exposureMax <= exposureMin) exposureMax = exposureMin + 0.0001f;
+        }
+
+        float t = Mathf.InverseLerp(exposureMin, exposureMax, exposure);
+        SetExposureNormalized01(t);
     }
 
     // =======================================================
@@ -416,9 +452,6 @@ public class HdriLightController : MonoBehaviour
     // V2(Delta)：InteractionManager 旧方案（sliderDelta -> 连续控制）（保留）
     // =======================================================
 
-    /// <summary>
-    /// V2：通过 sliderDelta 控制曝光（增量，可正可负）
-    /// </summary>
     public void AdjustExposure(float sliderDelta)
     {
         if (skyboxMaterial == null) return;
@@ -438,9 +471,6 @@ public class HdriLightController : MonoBehaviour
             TryRenderProbeIfDirty();
     }
 
-    /// <summary>
-    /// V2：通过 sliderDelta 控制旋转（增量，默认只控制 Yaw/_Rotation）
-    /// </summary>
     public void AdjustRotation(float sliderDelta)
     {
         if (skyboxMaterial == null) return;
@@ -466,9 +496,6 @@ public class HdriLightController : MonoBehaviour
     // V1：旧接口（move 控制）—— 保留兼容
     // =======================================================
 
-    /// <summary>
-    /// V1：右手 move 控制旋转（pitch + yaw）
-    /// </summary>
     public void UpdateRotationFromRightHand(OneHandStatus rightHand)
     {
         if (skyboxMaterial == null || rightHand == null) return;
@@ -501,9 +528,6 @@ public class HdriLightController : MonoBehaviour
             TryRenderProbeIfDirty();
     }
 
-    /// <summary>
-    /// V1：左手 move 控制曝光（Up/Down）
-    /// </summary>
     public void UpdateExposureFromLeftHand(OneHandStatus leftHand)
     {
         if (skyboxMaterial == null || leftHand == null) return;
@@ -533,7 +557,7 @@ public class HdriLightController : MonoBehaviour
     }
 
     // =======================================================
-    // Reset 系列（保持不变 + ✅ 增加 HDRI Reset 可选用）
+    // Reset 系列
     // =======================================================
     public void ResetExposure()
     {
@@ -625,7 +649,6 @@ public class HdriLightController : MonoBehaviour
     {
         _probeRenderQueued = true;
 
-        // 等一帧，确保本帧 Skybox 参数已生效
         yield return null;
 
         if (reflectionProbes != null)
@@ -654,6 +677,5 @@ public class HdriLightController : MonoBehaviour
     public float GetCurrentYaw() => currentYaw;
     public float GetCurrentPitch() => currentPitch;
 
-    // ✅ HDRI 调试/显示用
     public Texture GetCurrentHDRITexture() => GetCurrentHDRITextureFromMaterial();
 }

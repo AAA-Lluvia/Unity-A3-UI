@@ -15,18 +15,26 @@ public class ModelManager : MonoBehaviour
     [Tooltip("slider(0~1) 映射到 shapeValue(-1~1) 的曲线。默认线性。")]
     public AnimationCurve sliderToShapeCurve = AnimationCurve.Linear(0, 0, 1, 1);
 
-    [Tooltip("是否为每个模型保存独立的 shapeValue。推荐开启。")]
-    public bool perModelShape = true;
+    [Header("V2b：中点为原始形状（推荐）")]
+    [Tooltip("开启后：Slider 0.5 对应 shapeValue=0（原始形状）。0→压缩，1→拉伸。")]
+    public bool centerIsNeutral = true;
+
+    [Header("形状缩放范围（当 centerIsNeutral=true 时生效）")]
+    [Tooltip("压缩端最小缩放系数（slider=0 -> factor=minScaleFactor）。建议 0.5~0.8")]
+    public float minScaleFactor = 0.6f;
+
+    [Tooltip("拉伸端最大缩放系数（slider=1 -> factor=maxScaleFactor）。建议 1.2~2.0")]
+    public float maxScaleFactor = 1.6f;
 
     [Tooltip("切换模型时是否把形状清零并应用（旧行为）。如果 perModelShape=true，一般建议关闭。")]
     public bool resetShapeOnModelSwitch = false;
 
     [Header("形状应用方式")]
-    [Tooltip("形状系数应用到 X 轴缩放：factor = 1 + shapeValue，范围 [0,2]")]
+    [Tooltip("形状系数应用到 X 轴缩放")]
     public bool applyToXScaleOnly = true;
 
-    [Tooltip("最小缩放系数（防止 factor 变成 0 造成物体看不见/异常）。")]
-    public float minScaleFactor = 0.05f;
+    [Tooltip("是否为每个模型保存独立的 shapeValue。推荐开启。")]
+    public bool perModelShape = true;
 
     [Header("调试")]
     public bool logShapeChanges = false;
@@ -43,8 +51,8 @@ public class ModelManager : MonoBehaviour
     void Start()
     {
         CacheOriginalScales();
-        EnsurePerModelBuffer();
         ClampIndex();
+        EnsurePerModelBuffer();
         UpdateActiveModel();
         ApplyShape(forceLog: true);
     }
@@ -71,7 +79,8 @@ public class ModelManager : MonoBehaviour
         }
 
         // 同步当前 shapeValue 到数组（防止 inspector 初值不同步）
-        shapePerModel[currentIndex] = shapeValue;
+        if (models.Count > 0 && currentIndex >= 0 && currentIndex < shapePerModel.Length)
+            shapePerModel[currentIndex] = shapeValue;
     }
 
     void CacheOriginalScales()
@@ -125,11 +134,23 @@ public class ModelManager : MonoBehaviour
 
         sliderValue01 = Mathf.Clamp01(sliderValue01);
 
-        // curve 输出仍是 0~1（你也可以自定义曲线），再映射到 -1~1
-        float curved = Mathf.Clamp01(sliderToShapeCurve.Evaluate(sliderValue01));
-        float v = Mathf.Lerp(-1f, 1f, curved);
-
-        SetShapeValue(v);
+        if (centerIsNeutral)
+        {
+            // ✅ 你想要的语义：
+            // slider=0.5 -> shapeValue=0 (原始形状)
+            // slider<0.5 -> 压缩（shapeValue<0）
+            // slider>0.5 -> 拉伸（shapeValue>0）
+            float curved01 = Mathf.Clamp01(sliderToShapeCurve.Evaluate(sliderValue01)); // 0..1
+            float t = (curved01 - 0.5f) * 2f; // -1..+1
+            SetShapeValue(t);
+        }
+        else
+        {
+            // 旧的 0..1 -> -1..1
+            float curved = Mathf.Clamp01(sliderToShapeCurve.Evaluate(sliderValue01));
+            float v = Mathf.Lerp(-1f, 1f, curved);
+            SetShapeValue(v);
+        }
     }
 
     // 直接设置 shapeValue（-1~1）
@@ -198,9 +219,7 @@ public class ModelManager : MonoBehaviour
         {
             // 读取该模型之前保存的 shape
             if (perModelShape && shapePerModel != null && shapePerModel.Length == models.Count)
-            {
                 shapeValue = shapePerModel[currentIndex];
-            }
         }
 
         ApplyShape(forceLog: true);
@@ -221,9 +240,24 @@ public class ModelManager : MonoBehaviour
 
         Vector3 baseScale = originalScales[currentIndex];
 
-        // 原逻辑：factor = 1 + shapeValue -> [0,2]
-        float factor = 1f + shapeValue;
-        factor = Mathf.Max(minScaleFactor, factor);
+        float factor = 1f;
+
+        if (centerIsNeutral)
+        {
+            // ✅ 中点稳定：shapeValue=0 -> factor=1（原始）
+            // shapeValue<0 压缩：minScaleFactor -> 1
+            // shapeValue>0 拉伸：1 -> maxScaleFactor
+            if (shapeValue >= 0f)
+                factor = Mathf.Lerp(1f, Mathf.Max(1f, maxScaleFactor), shapeValue);
+            else
+                factor = Mathf.Lerp(Mathf.Clamp(minScaleFactor, 0.001f, 1f), 1f, shapeValue + 1f);
+        }
+        else
+        {
+            // 旧逻辑：factor = 1 + shapeValue -> [0,2]（仍保留）
+            factor = 1f + shapeValue;
+            factor = Mathf.Max(0.001f, factor);
+        }
 
         if (applyToXScaleOnly)
         {
@@ -235,7 +269,6 @@ public class ModelManager : MonoBehaviour
         }
         else
         {
-            // 可选：如果你未来希望均匀缩放
             current.transform.localScale = baseScale * factor;
         }
 
@@ -244,7 +277,7 @@ public class ModelManager : MonoBehaviour
             if (forceLog || Mathf.Abs(shapeValue - _lastLoggedShape) >= logEpsilon)
             {
                 _lastLoggedShape = shapeValue;
-                Debug.Log($"形状参数 shapeValue={shapeValue:F3} factor={factor:F3}");
+                Debug.Log($"[ModelManager] shapeValue={shapeValue:F3} factor={factor:F3} sliderMode={(centerIsNeutral ? "CenterNeutral" : "Legacy")}");
             }
         }
     }
@@ -261,7 +294,6 @@ public class ModelManager : MonoBehaviour
             shapePerModel[currentIndex] = shapeValue;
         }
 
-        // 直接恢复原始缩放
         if (originalScales == null || originalScales.Length != models.Count)
             CacheOriginalScales();
 
@@ -270,6 +302,6 @@ public class ModelManager : MonoBehaviour
             current.transform.localScale = originalScales[currentIndex];
 
         if (logShapeChanges)
-            Debug.Log("形状已重置");
+            Debug.Log("[ModelManager] 形状已重置（回到原始缩放）");
     }
 }
