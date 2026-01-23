@@ -160,11 +160,11 @@ MonoBehaviour:
   fastMultiplier: 1.4
   moveOnXZPlaneOnly: 1
   moveSmoothTime: 0.18
-  minPitch: -75
-  maxPitch: 75
-  smoothTimeLook: 0.02
-  maxYawSpeed: 160
-  maxPitchSpeed: 140
+  minPitch: -60
+  maxPitch: 70
+  smoothTimeLook: 0.1
+  maxYawSpeed: 110
+  maxPitchSpeed: 80
   minDistance: 0.03
   maxDistance: 0.05
   smoothTimeDistance: 0.06
@@ -214,8 +214,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b458f5c7fd8a94b42b1892cd859ab887, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sensitivityX: 1.5
-  sensitivityY: 1.5
+  sensitivityX: 0.08
+  sensitivityY: 0.05
   mouseXAxis: Mouse X
   mouseYAxis: Mouse Y
 --- !u!4 &133843998
@@ -248,7 +248,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 24909421ef05caf4c99eab00fd6947e2, type: 3}
       propertyPath: m_LocalScale.y
-      value: 37.920002
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 24909421ef05caf4c99eab00fd6947e2, type: 3}
       propertyPath: m_LocalScale.z
@@ -296,7 +296,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 24909421ef05caf4c99eab00fd6947e2, type: 3}
       propertyPath: m_ConstrainProportionsScale
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 24909421ef05caf4c99eab00fd6947e2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -374,7 +374,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 25df5ea62174cfc4f8e5a423450420bb, type: 2}
+  - {fileID: 2100000, guid: 730f94c4444c26449abe2394800393e1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1008,7 +1008,7 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: -0.00729659, y: -0.07322568, z: 0.009615257, w: 0.9972424}
-  m_LocalPosition: {x: 0.48, y: 1.43, z: -5.67}
+  m_LocalPosition: {x: 0.51, y: 1.81, z: -5.67}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1098,7 +1098,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 991e02bbd13e01d418886a647f31f4bd, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 25df5ea62174cfc4f8e5a423450420bb, type: 2}
+      objectReference: {fileID: 2100000, guid: 730f94c4444c26449abe2394800393e1, type: 2}
     - target: {fileID: -5754084199372789682, guid: 991e02bbd13e01d418886a647f31f4bd, type: 3}
       propertyPath: m_Mesh
       value: 
